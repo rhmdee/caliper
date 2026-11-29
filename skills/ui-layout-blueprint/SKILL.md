@@ -43,9 +43,14 @@ Determine where to write the blueprint automatically:
 Run this read-only tree extractor on the target `SECTION` or list of verified screen node IDs (respects `documentAccess: "dynamic-page"` via `getMainComponentAsync()`):
 
 ```javascript
-// Universal Layout Tree Extractor for Gate 5 (DS-Agnostic)
+// Universal Layout Tree Extractor for Gate 5 (DS-Agnostic + Non-Text Visuals)
 const targetIds = []; // Pass screen or section IDs, e.g. ["12:34", "12:90"]
-const MAX_DEPTH = 6;
+const MAX_DEPTH = 7;
+const VISUAL_NAME_RE = /(bar|chart|graph|progress|segment|seg|spark|avatar|image|img|photo|logo|divider|separator|banner|thumb|map|qr)/i;
+
+function hasVisibleFill(node) {
+  return "fills" in node && Array.isArray(node.fills) && node.fills.some(f => f.visible !== false && (f.opacity ?? 1) > 0);
+}
 
 async function summarizeNode(node, depth = 0) {
   if (!node.visible) return null;
@@ -63,7 +68,7 @@ async function summarizeNode(node, depth = 0) {
       }
     }
     const texts = node.findAllWithCriteria
-      ? node.findAllWithCriteria({ types: ["TEXT"] }).filter(t => t.visible && t.characters.trim()).map(t => t.characters.trim()).slice(0, 8)
+      ? node.findAllWithCriteria({ types: ["TEXT"] }).filter(t => t.visible && t.characters.trim()).map(t => t.characters.trim()).slice(0, 12)
       : [];
     return {
       kind: "COMPONENT",
@@ -82,14 +87,25 @@ async function summarizeNode(node, depth = 0) {
     return { kind: "TEXT", name: node.name, text: chars, size: typeof node.fontSize === "number" ? node.fontSize : "mixed" };
   }
 
-  if (depth >= MAX_DEPTH || !("children" in node)) return null;
+  // Preserve non-text visual primitives (progress bar segments, charts, avatars, images)
+  if (!("children" in node) || depth >= MAX_DEPTH) {
+    if (hasVisibleFill(node) && (VISUAL_NAME_RE.test(node.name) || (node.width >= 24 && node.height >= 6))) {
+      return { kind: "VISUAL", type: node.type, name: node.name, w: Math.round(node.width), h: Math.round(node.height) };
+    }
+    return null;
+  }
 
   const children = [];
   for (const ch of node.children) {
     const sub = await summarizeNode(ch, depth + 1);
     if (sub) children.push(sub);
   }
-  if (children.length === 0) return null;
+  if (children.length === 0) {
+    if (hasVisibleFill(node) && VISUAL_NAME_RE.test(node.name)) {
+      return { kind: "VISUAL", type: node.type, name: node.name, w: Math.round(node.width), h: Math.round(node.height) };
+    }
+    return null;
+  }
 
   return {
     kind: "CONTAINER",
@@ -120,6 +136,9 @@ for (const id of targetIds) {
 
 return { fileName: figma.root.name, screens };
 ```
+
+#### Visual Cross-Check (Mandatory)
+Capture or reuse 1 rendered screenshot per target screen (`get_screenshot` / `figma_capture_screenshot` / FigCraft `screenshot`) and cross-check it against the extracted tree so non-text visual elements (segmented progress bars, sparklines, dark/colored highlight card surfaces, status dots, illustrations) are never omitted from the blueprint.
 
 #### FigCraft (`inspect_document` / `get_node`)
 Inspect each verified screen frame via `get_node` (recursively for structural wrappers and component instances) to collect `layout` (`horizontal`/`vertical`), `gap`, component names, variants, overlay containers (`*Overlay`), bottom-right `Toast`, and exact visible text.
