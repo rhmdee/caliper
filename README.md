@@ -2,10 +2,10 @@
 
 **Brief-to-Design Orchestrator Plugin untuk Tim UI/UX di Antigravity**
 
-Caliper (`/caliper`) adalah *4-Gate Pipeline* untuk mengubah PRD, User Story, Acceptance Criteria (AC), atau product brief menjadi layar UI/UX yang patuh Design System dan terverifikasi secara visual di **Figma** maupun **FigCraft** — tanpa tebak-tebakan (*zero guesswork*).
+Caliper (`/caliper`) adalah *5-Gate Pipeline* untuk mengubah PRD, User Story, Acceptance Criteria (AC), atau product brief menjadi layar UI/UX yang patuh Design System dan terverifikasi secara visual di **Figma** maupun **FigCraft** — lalu langsung menghasilkan **Engineer Layout Blueprint** (`docs/ui-specs/<modul>-layout-blueprint.md`) siap-pakai untuk engineer & AI coding agent tanpa tebak-tebakan (*zero guesswork*).
 
 ```text
-[Gate 1: Brief & Gap Check] ──(HARD STOP #1)──▶ [Gate 2: Screen Contract & DS Audit] ──(HARD STOP #2)──▶ [Gate 3: Canvas Execution] ──▶ [Gate 4: Evidence-Based QA]
+[Gate 1: Brief & Gap Check] ──(HARD STOP #1)──▶ [Gate 2: Screen Contract & DS Audit] ──(HARD STOP #2)──▶ [Gate 3: Canvas Execution] ──▶ [Gate 4: Evidence-Based QA] ──▶ [Gate 5: Layout Blueprint]
 ```
 
 ---
@@ -65,7 +65,7 @@ git -C ~/.gemini/config/plugins/caliper pull
 
 | Skill | Peran di Pipeline |
 | :--- | :--- |
-| **`caliper`** (`/caliper`) | Orchestrator utama 4-Gate Pipeline (Brief → Screen Contract → Canvas Execution → Evidence-Based QA) |
+| **`caliper`** (`/caliper`) | Orchestrator utama 5-Gate Pipeline (Brief → Screen Contract → Canvas Execution → Evidence-Based QA → Layout Blueprint) |
 | `product-thinking-uiux` | Gate 1: Ekstraksi kebutuhan bisnis, aktor, flow makro, KPI, dan daftar `[Perlu Konfirmasi]` |
 | `generate-prd` | Gate 1 *(opsional)*: Membantu menyusun PRD jika input masih berupa ide mentah |
 | `ui-end-to-end-flow` | Gate 2–4: Flow map, Screen Contract, happy path & edge cases, serta QA checklist FigCraft |
@@ -73,6 +73,7 @@ git -C ~/.gemini/config/plugins/caliper pull
 | `figma-prototype-composer` | Gate 3 *(Figma, opsional)*: Prototyping interaktif berbasis variable & reaction |
 | `figma-uiux-reviewer` | Gate 4 *(Figma)*: Audit UI/UX dual-layer (telemetri + screenshot + traceability AC) |
 | `ux-audit` | Gate 4 *(opsional)*: Evaluasi heuristik UX, aksesibilitas, dan kejelasan copywriting |
+| `ui-layout-blueprint` | Gate 5 *(atau mandiri)*: Ekstraksi pohon layout konten 1:1 DS-agnostic ke `docs/ui-specs/<modul>-layout-blueprint.md` (atau blok siap-copy untuk tiket) |
 
 ### Rules (`rules/AGENTS.md`)
 
@@ -102,3 +103,4 @@ Panggil `/caliper` diikuti brief, PRD, User Story, atau link dokumen spesifikasi
 2. **Gate 2 (Screen Contract & Library Audit):** Agent mengaudit komponen DS dan menyajikan **Screen Contract Table**, lalu berhenti (**Hard Stop #2**) menunggu persetujuanmu.
 3. **Gate 3 (Canvas Execution):** Setelah disetujui, agent membangun seluruh layar secara otonom menggunakan instance Design System.
 4. **Gate 4 (Evidence-Based QA):** Agent memeriksa screenshot hasil render, memperbaiki teks terpotong/overlap/hardcoded value, lalu melaporkan hasil beserta bukti visualnya.
+5. **Gate 5 (Engineer Layout Blueprint):** Agent mengekstrak struktur layout konten aktual pasca-QA (100% DS-agnostic) menjadi `docs/ui-specs/<modul>-layout-blueprint.md` di repo aplikasi (atau blok Markdown siap-copy ke Jira/GitHub Issue/Slack) agar engineer dan AI coding agent bisa langsung membangun layout 1:1 tanpa perlu Figma Pro atau setup MCP.

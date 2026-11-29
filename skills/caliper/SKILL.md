@@ -14,7 +14,7 @@ Single gated pipeline from product requirements to verified Figma or FigCraft sc
 3. **Caliper Controls Flow:** Helper skills run only as sub-checks inside their assigned gate.
 4. **Excluded for Product UI:** Do NOT load `antislop-ui` or `design-taste-frontend`, and do NOT run `antislop` core's install wizard or mode prompt.
 
-## 4-Gate Pipeline
+## 5-Gate Pipeline
 
 ### Gate 1: Brief Extraction & Gap Check
 **REQUIRED SUB-SKILL:** Use `product-thinking-uiux`.
@@ -42,6 +42,14 @@ Build autonomously against the approved Screen Contract:
 - **FigCraft:** Run `ui-end-to-end-flow` Section 3 checklist + inspect rendered screenshots of every new/edited screen.
 - **HARD RULE:** Fix clipped text, overlaps, leaked placeholders, or hardcoded values first. Never report "done" without screenshot evidence and 100% Contract/AC coverage.
 
+### Gate 5: Engineer Layout Blueprint (Handoff Spec)
+**REQUIRED SUB-SKILL:** Use `ui-layout-blueprint` (default for all engineering handoffs; skip only if the user explicitly marks the session as exploration-only).
+- Extract the **live verified post-Gate-4 canvas** (actual component instances, active variants, Auto Layout content hierarchy, states/edge cases, and final end-user copy) — 100% Design System agnostic.
+- **Output Destination:**
+  - Inside an app code repo → write to **`docs/ui-specs/<module>-layout-blueprint.md`** (ready for engineer AI agents via `@docs/ui-specs/<module>-layout-blueprint.md`).
+  - Standalone design workspace → write local/artifact `<module>-layout-blueprint.md` **+ emit full copy-ready Markdown block** for Jira/GitHub Issue/Slack.
+- **HARD RULE:** Never fabricate CLI install commands or leak `@pillar/*` slugs when the target Design System is daisyUI, MUI, or another non-shadcn system.
+
 ## Red Flags (Stop Immediately)
 
 | Temptation | Reality |
@@ -50,3 +58,4 @@ Build autonomously against the approved Screen Contract:
 | "I'll sketch a quick frame first." | STOP. Get Screen Contract approval in Gate 2. |
 | "I'll draw a raw frame instead of a library component." | FORBIDDEN. Reuse Design System instances only. |
 | "Node JSON looks fine, skip screenshot." | FORBIDDEN. Gate 4 requires visual inspection. |
+| "Just send the Figma link, engineer will figure out the layout." | STOP. Generate Gate 5 `docs/ui-specs/<module>-layout-blueprint.md` so engineers and AI agents reproduce 1:1 content layout without needing Figma Pro or MCP. |
