@@ -63,6 +63,15 @@ Sebelum masuk ke layout detail per layar:
    - **Hand-Off Jelas:** Titik pindah tanggung jawab antar peran/sistem (mis. *Admin -> Approver -> Sistem -> Mobile User -> Admin*) terlihat gamblang.
    - **Konsisten dengan Navigasi UI:** Setiap modul pada Macro Flow merujuk ke menu/tab aplikasi yang benar (tidak tercampur antar domain menu).
 
+### Gerbang 3B — Klasifikasi Information Architecture (5 Filter Uji OOUX)
+Sebelum menentukan daftar menu sidebar/bottom nav dari dokumen BA/PRD (yang biasanya ditulis per *Use Case* secara linear), saring setiap fitur menggunakan 5 filter berikut dan tuangkan ke tabel **`Item BA -> Kategori -> Penempatan UI`**:
+
+1. **Kata Benda (Objek) vs Kata Kerja (Action):** Sidebar berisi **kata benda/koleksi** yang bisa ditinggali (`Dasbor`, `Dokumen`, `Log Aktivitas`). Fitur berawalan kata kerja (`Buat`, `Ajukan`, `Tambah`, `Unggah`, `Keluar`) hampir selalu berupa **CTA Button** atau **Account Action**, bukan item navigasi sejajar.
+2. **Context Independence (Bisa Dibuka Tanpa ID?):** Jika suatu "halaman" di BA tidak masuk akal dibuka tanpa memilih data/ID spesifik dulu (mis. *Detail Dokumen*, *Atur Posisi TTD*, *Langkah Wizard 2*), kategorikan sebagai **Child Route / Sub-Page**, bukan menu utama.
+3. **Object vs View/Tab (Entitas Sama, Beda Filter):** Jika beberapa "halaman" menyentuh tabel database yang sama dan hanya berbeda `WHERE status/role`, satukan sebagai **1 Menu + Tabs/Filter**—pecah jadi menu terpisah *hanya* jika urgensi & mental model kerjanya jauh berbeda (mis. *Action Queue/Inbox* vs *Arsip*) dan masing-masing benar-benar memiliki halaman daftar penuh.
+4. **Channel/Mekanisme vs Layar:** Fitur yang di BA hanya berupa mekanisme sistem atau channel eksternal (mis. notifikasi via email, verifikasi OTP, logout) **tidak boleh** dibuatkan menu sidebar; petakan ke **Overlay (`Dialog`/`Sheet`/`Drawer`)**, **User Account Dropdown** (`Keluar`), atau **Non-UI (Channel Eksternal)**.
+5. **Batas Peran (RBAC Separation):** Objek data yang berbeda domain dan khusus untuk peran tertentu (mis. `AuditLog` khusus Admin) wajib dipisahkan dalam **Group Header** tersendiri di sidebar (mis. `ADMINISTRASI -> Log Aktivitas`).
+
 ### Gerbang 4 — Matriks Konsekuensi UI/UX (Design Rationale)
 Hubungkan hasil Gerbang 2 & 3 ke keputusan desain nyata dalam tabel 3 kolom:
 `Fakta Bisnis / Masalah -> Keputusan Desain UI/UX -> Dampak ke Metrik/Risiko`
@@ -87,4 +96,5 @@ Contoh:
 - [ ] Model bisnis diterjemahkan sesuai tipe produk (tidak memaksakan konsep "bayar/iklan" ke produk internal B2E).
 - [ ] Macro User Flow menunjukkan lintasan antar-aktor, handoff sistem, dan kontrol/edge branch kritis.
 - [ ] Setiap item mengarah pada alasan desain UI/UX atau referensi modul/seksi yang konsisten dengan struktur navigasi aplikasi.
+- [ ] Daftar navigasi sudah lolos 5 Filter Uji OOUX (nol menu kata kerja/aksi, nol menu hantu/channel eksternal tanpa layar, dan `Keluar` berada di menu akun).
 - [ ] Jika diimplementasikan ke FigCraft/Figma: sudah diverifikasi lewat screenshot visual (tidak ada elemen kolaps `0px`, terpotong, atau overlap).

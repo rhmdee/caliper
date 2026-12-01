@@ -54,3 +54,19 @@ Setiap frame yang berfungsi murni sebagai pembungkus struktur/Auto Layout (`Main
 2. Background fill hanya boleh ada pada root screen, kartu konten, tabel header, pill/badge/tombol, drawer/dialog `*Content`, toast, dan `*Overlay` scrim.
 3. Jangan sekadar menyembunyikan fill (`visible: false`); hapus fill-nya agar bersih untuk token binding dan Light/Dark Mode.
 4. **Anti Thick Colored Left-Border Cards:** Dilarang memberi aksen garis tepi kiri berwarna yang lebih tebal (`border-l-2`/`border-l-4` berwarna) pada komponen kartu (`Card`, `DealCard`, `KpiCard`, list card) sebagai penanda prioritas atau status. Gunakan `Badge` semantik, hierarki tipografi, atau varian surface kartu ter-token.
+
+## 6. Standar Information Architecture Navigasi (Menu vs Action vs Sub-View)
+
+Setiap kali merancang sidebar, top nav, atau bottom nav aplikasi dari dokumen BA/PRD:
+1. **Menu = Kata Benda/Objek, Bukan Kata Kerja/Aksi:** Dilarang menaruh aksi pembuat data (`Buat`, `Ajukan`, `Tambah`) atau aksi sesi (`Keluar`/`Logout`) sebagai item navigasi utama sejajar dengan halaman koleksi. Letakkan CTA utama di header/halaman koleksi, dan letakkan `Keluar` di dropdown menu akun (`UserFooter`).
+2. **Dilarang Menu Hantu & Channel Eksternal:** Jangan menambahkan item navigasi untuk mekanisme yang tidak punya layar di PRD (mis. `Notifikasi` jika notifikasi hanya via email/push eksternal) semata-mata untuk memenuhi jumlah slot template.
+3. **Child Route Butuh ID ≠ Menu Utama:** Layar detail (`:id`), wizard lanjutan, dan konfirmasi transaksional (OTP, revisi, tolak) wajib dipetakan sebagai sub-halaman (via breadcrumb) atau overlay (`Dialog`/`Sheet`/`Drawer`), bukan menu sidebar.
+4. **Pisahkan Modul Khusus Role dengan Group Header:** Modul administratif khusus peran tertentu (mis. `Log Aktivitas` Admin) dipisah dalam grup navigasi tersendiri (mis. `ADMINISTRASI`) dan disembunyikan dari peran non-terkait.
+
+## 7. Standar Arsitektur Komponen Design System (Figma)
+
+Setiap kali membuat atau merefaktor komponen master Design System di Figma:
+1. **Pola Icon Placement Mutually-Exclusive:** Untuk komponen yang mendukung icon opsional (`Button`, `Badge`, `Input`, `TabItem`, `MenuItem`), gunakan **satu property enum `icon`** (`none | leading | trailing | only` atau `none | dot | leading | trailing`) + **satu `iconName` (`INSTANCE_SWAP`)** dengan seluruh `Icon/*` di `preferredValues`. Dilarang memakai dua boolean (`showLeftIcon` + `showRightIcon`) agar state ilegal double-icon tidak mungkin terjadi.
+2. **Optical Asymmetric Padding & Tipografi Seragam:** Pada `Button` dan `Badge` dengan icon, kurangi padding di sisi icon sebesar `2px` (setengah step token `space/*`, di-mirror untuk `trailing`) agar seimbang secara optik. Semua size `Button` (`xs | sm | default | lg`) wajib seragam di bobot **`Medium (500)`** ter-bind ke Text Style.
+3. **Semantik Varian Tombol & Badge:** Gunakan `neutral` (token netral tinggi kontras, bukan `secondary` berwarna brand/hijau) untuk aksi sekunder non-brand, dan gunakan `destructive` **non-solid** (tinted surface + semantic border/text) agar tidak bertabrakan dengan CTA primer.
+4. **Hygiene Property & Slot Wajib:** Setiap teks langsung di dalam komponen wajib ter-bind ke property `TEXT`; setiap icon langsung wajib `INSTANCE_SWAP`; setiap child instance non-slot wajib `isExposedInstance = true`; container fleksibel (`FloatingLeftRail`, `TopHeaderBar`, `Drawer`, `Dialog`, `Card`, `EmptyState`) wajib memakai native `SLOT` dengan nama unik per slot.
